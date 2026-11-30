@@ -16,8 +16,8 @@ Static website of Russian-language practice pages (A1–A2) by Boqkova Teach. Pl
 ```
 index.html                 First navigation page: links to every page
 static/index.css           Styles used only by index.html
-core/css/gym.css           Base CSS shared by the 11 Gym pages
-core/js/gym.js             Helpers shared by the 11 Gym pages: $, $$, shuffle, pick, esc
+core/css/gym.css           Base CSS shared by the 12 Gym pages
+core/js/gym.js             Helpers shared by the 12 Gym pages: $, $$, shuffle, pick, esc
 core/js/transition.js      Falling-letters page transition, loaded by ALL 14 pages (index, gyms, courses)
 core/favi/                 Favicons (ico, svg, 16/32 png, apple-touch, 192/512 png)
 templates/<name>/<name>.html
@@ -29,7 +29,7 @@ Folder names are camelCase (`casesGym`). Each HTML file is named after its folde
 
 ## Two page designs
 
-1. **Gym pages (11):** alphabetGym, nounGym, pronounGym, verbGym, tenseGym, reflexiveGym, imperativeGym, describeGym, comparativeGym, countGym, connectGym.
+1. **Gym pages (12):** alphabetGym, nounGym, pronounGym, verbGym, tenseGym, reflexiveGym, imperativeGym, describeGym, comparativeGym, countGym, connectGym, textGym.
    - **Loading:** each page links `core/css/gym.css` before its own CSS, and `core/js/gym.js` before its own script.
    - **Routing:** one page, switched by `location.hash`. A `VIEWS` object holds the views and `go()` renders the current one into `<main id="view">`. `shell()` wraps a lesson view, and `cleanup` is cleared on each view change.
    - **Games:** built with `mcRound()`, `wireChoices()`, `bar()`, `nextBtn()` and `keyChoices()`.
@@ -40,7 +40,7 @@ Folder names are camelCase (`casesGym`). Each HTML file is named after its folde
 
 ## Shared code rules (read before touching core/)
 
-- `core/css/gym.css` holds only rules that are **identical** on all 11 Gym pages. Each page's own CSS loads after it and overrides it.
+- `core/css/gym.css` holds only rules that are **identical** on all 12 Gym pages. Each page's own CSS loads after it and overrides it.
 - Some shared-looking rules are left in each page's CSS on purpose. Moving them into `core/` would put them before a page rule with equal specificity, which would then win. The three known ones:
   - `@media (prefers-reduced-motion:reduce)`: moving it breaks reduced motion, because `.marquee__track` in the page CSS would override it.
   - `.example .ru`
@@ -83,6 +83,7 @@ Folder names are camelCase (`casesGym`). Each HTML file is named after its folde
   | pronounGym | `pg_` |
   | reflexiveGym | `rg_` |
   | tenseGym | `tg_` |
+  | textGym | `tx_` |
   | verbGym | `vg_` |
   | casesGym | `rc-progress` |
   | russianForRealLife | `pb-progress` |
@@ -91,10 +92,11 @@ Folder names are camelCase (`casesGym`). Each HTML file is named after its folde
 
 ## Navigation
 
-- `index.html` is the entry point. Gym pages are cards 01–11 under "Pick your gym", and the two course pages are cards 12–13 under "Courses".
+- `index.html` is the entry point. Gym pages are cards 01–12 under "Pick your gym", and the two course pages are cards 13–14 under "Courses". The hero chip counts the gyms ("12 gyms").
 - **A new page must get a card in `index.html`.**
 - **Page transition** (`core/js/transition.js`): clicking a link to another page of the site (not a `#hash` link) plays an animation. Colourful Cyrillic letters and signs fall in, an ink curtain drops, and a sticker pops up: "домо́й!" when going to `index.html`, "пое́хали!" otherwise. The letter layout is handed to the next page through `sessionStorage` key `rg_transition`, where the letters fall away off the bottom. The script injects its own styles (classes `rg-tr*`). It must be loaded in `<head>` **without** `defer`, right after the page CSS, so the arriving page is covered before it first paints. It is skipped when the user prefers reduced motion.
 - Every page has a `.home-btn` back to `index.html` (a square with an inline-SVG house icon, sized to match the height, radius, shadow and tilt of the `.brand`/`.logo` next to it. It is pink on Gym pages, but yellow on Verb Gym and on the course pages, where the logo itself is pink). On Gym pages it sits with `.brand` inside `<div class="header__home">`, and its CSS is in `core/css/gym.css`. On course pages it comes before `.logo`, and its CSS is at the end of each page's own CSS, because they don't load `core/`. `.brand`/`.logo` still go to that page's `#home` view.
+- **Text Gym** (`textGym`) has 11 short A1 texts, one per Noun Gym topic, in `TEXTS` in its JS. In a sentence, `{form|noun}` marks a Noun Gym noun (`{form}` alone when the form is the dictionary form; a capital first letter is lowercased to find the noun). These nouns can be tapped while reading and feed the "Missing word" game. Every marked noun must exist in `NOUN_RAW`, a copy of Noun Gym's noun list (word | english | topic | level | emoji). If Noun Gym's nouns change, update that copy. Each text has three games: «Да или нет?» (its `tf` statements; false ones carry the sentence the text really says), Missing word (built automatically from sentences whose marked noun is in its dictionary form) and Story order. There is also a mixed true-or-false quiz across all texts. Finished games are saved under `tx_done`. Its engine (`mcRound`, `results`, …) is copied from Reflexive Gym, and `results` also records the finished game.
 - The `index.html` hero tile (`.hero__avatar`) shows the favicon "B" as an inline SVG path copied from `core/favi/favicon.svg`.
 
 ## Adding a new page
