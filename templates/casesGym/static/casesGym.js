@@ -330,7 +330,7 @@ function renderNav(active){
     `<a href="#home" class="${active==='home'?'on':''}">Start</a>` +
     CASES.map(c=>`<a href="#${c.id}" class="${active===c.id?'on':''}"><span class="l" style="background:${c.color}">${c.letter}</span>${c.en}${p['ex-'+c.id]>=6?' <span class="done">✓</span>':''}</a>`).join('') +
     `<a href="#games" class="${active==='games'?'on':''}">🎮 Games</a>`;
-  const on = $('#nav a.on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'});
+  const on=$('#nav a.on'); if(on){const nav=$('#nav'),r=on.getBoundingClientRect(),nr=nav.getBoundingClientRect();nav.scrollLeft+=(r.left-nr.left)-(nr.width-r.width)/2;} /* scroll the menu sideways only, never the page */
 }
 
 /* ======================= HOME ======================= */

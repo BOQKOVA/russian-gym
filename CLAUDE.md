@@ -34,7 +34,7 @@ Folder names are camelCase (`casesGym`). Each HTML file is named after its folde
    - **Routing:** one page, switched by `location.hash`. A `VIEWS` object holds the views and `go()` renders the current one into `<main id="view">`. `shell()` wraps a lesson view, and `cleanup` is cleared on each view change.
    - **Games:** built with `mcRound()`, `wireChoices()`, `bar()`, `nextBtn()` and `keyChoices()`.
    - **XP:** `addXP()` and `burst()` handle points and the confetti burst.
-   - **Header:** `.header__home` (`.home-btn` + `.brand` logo), `.nav` of `#hash` links, and the `★ XP` counter.
+   - **Header:** `.header__home` (`.home-btn` + `.brand` logo), `.nav` of `#hash` links, and the `★ XP` counter. The header is **not sticky**: it scrolls away with the page (`.header{position:relative}` in `core/css/gym.css`, also used by `index.html`). The user asked for this because the wrapped nav took too much space. Don't make it sticky again.
    - **Home view:** hero card, marquee, then a `.grid` of `.mode` cards.
 2. **Course pages (2):** casesGym (title "Russian Cases, One by One") and russianForRealLife. They use a different design (`--display`/`--body` font variables, `.top`/`.logo` header, `.view` sections) and **do not** load `core/`, except `core/js/transition.js`.
 

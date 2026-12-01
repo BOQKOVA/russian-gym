@@ -275,7 +275,7 @@ function renderNav(active){
   const p=store.get();
   $('#nav').innerHTML = `<a href="#home" class="${active==='home'?'on':''}">Start</a>` +
     THEMES.map(t=>`<a href="#${t.id}" class="${active===t.id?'on':''}"><span class="em" style="background:${t.color}">${t.emoji}</span>${t.en}${p['rp-'+t.id]!=null?' <span class="done">✓</span>':''}</a>`).join('');
-  const on=$('#nav a.on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'});
+  const on=$('#nav a.on'); if(on){const nav=$('#nav'),r=on.getBoundingClientRect(),nr=nav.getBoundingClientRect();nav.scrollLeft+=(r.left-nr.left)-(nr.width-r.width)/2;} /* scroll the menu sideways only, never the page */
 }
 
 /* ======================= HOME ======================= */
