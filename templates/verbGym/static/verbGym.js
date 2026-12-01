@@ -196,6 +196,8 @@ function levelNote(){return `<span class="chip" style="background:var(--yellow)"
 
 /* ============ HOME ============ */
 const MODES=[
+  ['conjrules','📏','Conjugation rules','How endings work: the 1st and 2nd conjugations, consonant changes, special groups and the past tense.','var(--green)'],
+  ['aspectrules','⏱️','Imperfective &amp; perfective','Process or result? When to use each aspect, why perfective verbs have no present, and how pairs are made.','var(--blue)'],
   ['verbs','📖','All verbs','Browse every verb with its full conjugation, past tense, aspect pair and an example you can listen to.','var(--yellow)'],
   ['cards','🃏','Flashcards','Flip, guess, repeat. Send the tricky ones back into the deck until they stick.','var(--pink)'],
   ['conjugate','⌨️','Conjugate','Type the right form for each pronoun, present or past. Built-in Cyrillic keyboard included.','var(--blue)'],
@@ -235,14 +237,107 @@ VIEWS.home=el=>{
   <div class="marquee">${track}${track}</div>
   <section class="section"><div class="container">
     <h2 class="heading">Pick your workout</h2>
-    <p class="lead">Use the <b>A1 / A2 / All</b> switch at the top to choose which verbs appear in every game.</p>
+    <p class="lead">Start with the two short lessons on <b>conjugation</b> and <b>aspect</b>, then play. Use the <b>A1 / A2 / All</b> switch at the top to choose which verbs appear in every game.</p>
     <div class="grid">${MODES.map(([h,e,t,s,c],i)=>`
       <a class="mode" href="#${h}">
-        <div class="mode__banner" style="--c:${c}"><span class="mode__emoji">${e}</span><span class="mode__num">0${i+1}</span></div>
-        <div class="mode__body"><h3 class="mode__title">${t}</h3><p class="mode__sum">${s}</p><span class="mode__go">${i===0?'Open':'Play'} →</span></div>
+        <div class="mode__banner" style="--c:${c}"><span class="mode__emoji">${e}</span><span class="mode__num">${String(i+1).padStart(2,'0')}</span></div>
+        <div class="mode__body"><h3 class="mode__title">${t}</h3><p class="mode__sum">${s}</p><span class="mode__go">${i<3?'Open':'Play'} →</span></div>
       </a>`).join('')}
     </div>
   </div></section>`;
+};
+
+/* ============ LESSON: CONJUGATION RULES ============
+   Russian in these lessons is written with ' stress marks and passed through S(),
+   so English text here must use ’ (never a straight apostrophe). */
+const verbBy=inf=>VERBS.find(v=>plain(v.inf)===inf);
+const GROUP_RULE={
+  I:'1st conjugation: ты -ешь, они -ют / -ут.',
+  II:'2nd conjugation: ты -ишь, они -ят / -ат.',
+  ova:'-овать / -евать: -ова- / -ева- becomes -у-, then 1st-conjugation endings.',
+  ava:'-авать: the -ва- drops out in the present.',
+  sya:'-ся verb: the usual endings, then -ся after a consonant, -сь after a vowel.',
+  irr:'Irregular: this one is best learned by heart.'
+};
+VIEWS.conjrules=el=>{
+  const A=verbBy('читать'),B=verbBy('говорить');
+  const E1=['-ю / -у','-ешь','-ет','-ем','-ете','-ют / -ут'],E2=['-ю / -у','-ишь','-ит','-им','-ите','-ят / -ат'];
+  shell(el,'Conjugation rules',S(`In the present tense the ending changes with the person: я чита'<b>ю</b>, ты чита'<b>ешь</b>, они' чита'<b>ют</b>. Almost every verb follows one of two patterns: the <b>1st</b> or the <b>2nd conjugation</b>.`),S(`
+    <div class="big-ex"><div class="row"><span style="--gc:var(--surface)">чита'ть</span>→<span style="--gc:var(--yellow)">чита'-</span>+<span style="--gc:var(--pink)">-ю, -ешь, -ет…</span></div><small>Take the infinitive, drop <b>-ть</b>, and add the ending for the person.</small></div>
+    <div class="tablewrap"><table>
+      <tr><th></th><th>1st conjugation (е)</th><th>e.g. ${A.inf}</th><th>2nd conjugation (и)</th><th>e.g. ${B.inf}</th></tr>
+      ${PRON.map((p,i)=>`<tr><td class="ru">${p}</td><td class="end" style="--gc:#e6fbd6">${E1[i]}</td><td class="ru">${hlEnding(A.forms[i],A.inf)}</td><td class="end" style="--gc:#d8f5fb">${E2[i]}</td><td class="ru">${hlEnding(B.forms[i],B.inf)}</td></tr>`).join('')}
+    </table></div>
+    <div class="duo">
+      <div class="box" style="--gc:var(--green)"><h3>1st conjugation: the е family</h3><p>Most verbs in <b>-ать</b> and <b>-ять</b>:</p><p class="ex">чита'ть · гуля'ть · де'лать · рабо'тать</p><p>When the ending is stressed, <b>е</b> becomes <b>ё</b>: живёшь, идёшь, берёшь.</p><p class="muted">${VERBS.filter(v=>v.group==='I').length} verbs in this gym are regular 1st conjugation.</p></div>
+      <div class="box" style="--gc:var(--blue)"><h3>2nd conjugation: the и family</h3><p>Most verbs in <b>-ить</b>:</p><p class="ex">говори'ть · звони'ть · люби'ть · учи'ть</p><p>Plus a short list of <b>-еть</b> and <b>-ать</b> verbs to learn by heart:</p><p class="ex">смотре'ть · ви'деть · сиде'ть · лежа'ть · стоя'ть · спать</p><p class="muted">${VERBS.filter(v=>v.group==='II').length} verbs in this gym are 2nd conjugation.</p></div>
+    </div>
+    <div class="box" style="--gc:var(--lilac);margin-bottom:40px"><h3>💡 The trick: learn two forms</h3><p>The <b>ты</b> form tells you the family: <b>-ешь / -ёшь</b> → 1st, <b>-ишь</b> → 2nd. The <b>они'</b> form shows the vowel: <b>-ут / -ют</b> or <b>-ат / -ят</b>. Everything else follows.</p><p class="ex">ты чита'ешь, они' чита'ют → 1st · ты говори'шь, они' говоря'т → 2nd</p></div>
+    <div class="duo">
+      <div class="box" style="--gc:var(--pink)"><h3>Consonant changes</h3><p>Many 2nd-conjugation verbs change the last consonant of the stem, <b>but only in the я form</b>:</p><p class="ex">ви'деть → я ви'жу (д → ж)</p><p class="ex">ходи'ть → я хожу' (д → ж)</p><p class="ex">проси'ть → я прошу' (с → ш)</p><p class="ex">плати'ть → я плачу' (т → ч)</p><p class="ex">люби'ть → я люблю' · гото'вить → я гото'влю (+ л)</p><p>The other forms stay regular: ты ви'дишь, ты лю'бишь. In some 1st-conjugation verbs the change goes through <b>every</b> form: писа'ть → пишу', пи'шешь, пи'шут · иска'ть → ищу', и'щешь.</p></div>
+      <div class="box" style="--gc:var(--yellow)"><h3>Spelling rule: ж ш ч щ</h3><p>After <b>ж, ш, ч, щ</b> never write <b>ю</b> or <b>я</b>. Write <b>у</b> and <b>а</b> instead:</p><p class="ex">лежу', лежа'т (not лежю, лежят)</p><p class="ex">пишу', пи'шут</p><p class="ex">хочу' · ищу' · слы'шу</p><p>The sound is the same: it’s only a spelling rule.</p></div>
+    </div>
+    <h2 class="subhead">Special groups</h2>
+    <div class="duo">
+      <div class="box"><h3>-овать / -евать → -ую</h3><p><b>-ова-</b> or <b>-ева-</b> turns into <b>-у-</b>, then add 1st-conjugation endings:</p><p class="ex">рисова'ть → рису'ю, рису'ешь, рису'ют</p><p class="ex">танцева'ть → танцу'ю · чу'вствовать → чу'вствую</p></div>
+      <div class="box"><h3>-авать → -аю</h3><p>The <b>-ва-</b> drops out in the present, and the ending is stressed:</p><p class="ex">дава'ть → даю', даёшь, даю'т</p><p class="ex">встава'ть → встаю' · продава'ть → продаю'</p></div>
+      <div class="box"><h3>-ся verbs</h3><p>Conjugate as usual, then add <b>-ся</b> after a consonant and <b>-сь</b> after a vowel:</p><p class="ex">учи'ться → я учу'сь, ты у'чишься, они' у'чатся</p></div>
+      <div class="box"><h3>Irregular verbs</h3><p>A few very common verbs break the patterns. Learn them by heart:</p><p class="ex">хоте'ть: хочу', хо'чешь, but хоти'м, хоти'те, хотя'т</p><p class="ex">есть: ем, ешь, ест, еди'м, еди'те, едя'т</p><p class="ex">мочь: могу', мо'жешь, мо'гут</p></div>
+    </div>
+    <h2 class="subhead">Past tense: much easier</h2>
+    <div class="box" style="--gc:var(--surface);margin-bottom:40px"><p>Drop <b>-ть</b> and add <b>-л</b>. The ending shows <b>gender and number</b>, not the person:</p>
+      <p class="ex">он чита'л · она' чита'ла · оно' чита'ло · они' чита'ли</p>
+      <p>So a man says <span class="ru"><b>я чита'л</b></span> and a woman says <span class="ru"><b>я чита'ла</b></span>. Watch out for: идти' → шёл, шла, шли · есть → ел, е'ла · мочь → мог, могла'.</p></div>
+    <h2 class="subhead">See any verb</h2>
+    <div class="builder">
+      <div style="text-align:center"><select id="vSel">${VERBS.map(v=>`<option value="${v.id}">${v.inf} · ${esc(v.en)}</option>`).join('')}</select></div>
+      <div id="vShow"></div>
+    </div>
+    <div class="actions"><a class="btn btn--green" href="#conjugate">Practise: Conjugate →</a><a class="btn btn--ghost" href="#aspectrules">Next: Imperfective &amp; perfective</a></div>`));
+  const show=()=>{const v=VERBS[+$('#vSel').value];
+    $('#vShow').innerHTML=`<p style="text-align:center;margin:16px 0"><span class="tag" style="--c:${gc(v)}">${GROUPS[v.group].label}</span> <b>${GROUP_RULE[v.group]}</b></p>
+      <div class="conj">${v.forms.map((f,i)=>`<div class="conj__row"><span class="conj__p">${PRON[i]}</span><span class="conj__f">${hlEnding(f,v.inf)}</span></div>`).join('')}</div>
+      <div class="pastline" style="margin-top:14px;justify-content:center"><span class="pill">он ${esc(v.past[0])}</span><span class="pill">она́ ${esc(v.past[1])}</span><span class="pill">они́ ${esc(v.past[2])}</span></div>`;};
+  $('#vSel').value=String(A.id);$('#vSel').onchange=show;show();
+};
+
+/* ============ LESSON: IMPERFECTIVE & PERFECTIVE ============ */
+VIEWS.aspectrules=el=>{
+  const pairs=names=>names.map(verbBy).filter(v=>v&&v.pf).map(v=>`<p class="ex">${v.inf} → ${v.pf} <small class="muted">${esc(v.en)}</small></p>`).join('');
+  shell(el,'Imperfective &amp; perfective',S(`Most Russian verbs come in <b>pairs</b>: чита'ть / прочита'ть, де'лать / сде'лать. Both mean the same thing, but they look at the action differently. This is called <b>aspect</b> (<span class="ru">вид</span>).`),S(`
+    <div class="big-ex"><div class="row"><span style="--gc:var(--blue)">Я чита'л кни'гу.</span><span style="--gc:var(--pink)">Я прочита'л кни'гу.</span></div><small>Left: I was reading the book, I spent time on it. Right: I read the book <b>to the end</b>. It’s finished.</small></div>
+    <div class="duo">
+      <div class="box" style="--gc:var(--blue)"><h3>〰️ Imperfective: the process</h3><p><span class="ru"><b>несоверше'нный вид</b></span> answers <span class="ru"><b>что де'лать?</b></span> Use it for:</p><ul>
+        <li>an action in progress, or one that lasts a while<p class="ex">Вчера' я два часа' чита'л.</p></li>
+        <li>habits and repeated actions<p class="ex">Я ка'ждый день гуля'ю в па'рке.</p></li>
+        <li>just naming the action, with no result in focus<p class="ex">Ты чита'л э'ту кни'гу?</p></li>
+        <li>two actions at the same time<p class="ex">Я ел и смотре'л фильм.</p></li></ul>
+        <p>Signal words: <span class="ru"><b>всегда', обы'чно, ча'сто, ка'ждый день, до'лго</b></span></p></div>
+      <div class="box" style="--gc:var(--pink)"><h3>✅ Perfective: the result</h3><p><span class="ru"><b>соверше'нный вид</b></span> answers <span class="ru"><b>что сде'лать?</b></span> Use it for:</p><ul>
+        <li>one finished action with a result<p class="ex">Я написа'л письмо'.</p></li>
+        <li>actions one after another<p class="ex">Я поза'втракал и пошёл на рабо'ту.</p></li>
+        <li>one action in the future<p class="ex">За'втра я позвоню' ма'ме.</p></li>
+        <li>something that happens once or suddenly<p class="ex">Вдруг я уви'дел дру'га.</p></li></ul>
+        <p>Signal words: <span class="ru"><b>вдруг, уже', наконе'ц, сра'зу</b></span></p></div>
+    </div>
+    <h2 class="subhead">Tenses: the big surprise</h2>
+    <div class="tablewrap"><table>
+      <tr><th></th><th>Past</th><th>Present</th><th>Future</th></tr>
+      <tr><td><b>Imperfective</b><br><span class="ru">чита'ть</span></td><td class="ru">я чита'л(а)</td><td class="ru">я чита'ю</td><td class="ru">я бу'ду чита'ть</td></tr>
+      <tr><td><b>Perfective</b><br><span class="ru">прочита'ть</span></td><td class="ru">я прочита'л(а)</td><td class="end" style="--gc:#ffe0d9"><b>none!</b></td><td class="ru">я прочита'ю</td></tr>
+    </table></div>
+    <div class="duo">
+      <div class="box" style="--gc:var(--lilac)"><h3>💡 Perfective = no present</h3><p>A perfective verb can’t describe something happening right now. When you conjugate it, you get the <b>future</b>:</p><p class="ex">я прочита'ю = I will read it (to the end)</p><p class="ex">я сде'лаю = I will do it (and finish)</p><p>The imperfective future uses <span class="ru"><b>бу'ду</b></span> + infinitive: <span class="ru"><b>я бу'ду чита'ть</b></span> = I will be reading.</p></div>
+      <div class="box" style="--gc:var(--yellow)"><h3>Always imperfective</h3><p>After verbs that mean <b>start, continue, finish</b> or <b>like</b>, the infinitive is always imperfective:</p><p class="ex">Я начина'ю чита'ть.</p><p class="ex">Я люблю' гото'вить.</p><p class="ex">Мне нра'вится танцева'ть.</p></div>
+    </div>
+    <h2 class="subhead">How the pairs are made</h2>
+    <div class="trio">
+      <div class="box" style="--gc:var(--green)"><h3>1. Add a prefix</h3><p>The perfective gets a prefix (с-, про-, на-, по-, при-, вы-…):</p>${pairs(['делать','читать','писать','смотреть','звонить','пить'])}</div>
+      <div class="box" style="--gc:var(--yellow)"><h3>2. Change the suffix</h3><p>The imperfective often has <b>-ыва- / -ива- / -ва-</b> or <b>-а-</b>. The perfective is shorter or different:</p>${pairs(['отвечать','изучать','рассказывать','открывать','давать','вставать'])}</div>
+      <div class="box" style="--gc:var(--red)"><h3>3. A different word</h3><p>A few pairs look completely different. Learn them together:</p>${pairs(['говорить','брать','покупать'])}</div>
+    </div>
+    <div class="example" style="margin-bottom:40px"><p class="label">Tip</p><p>Every verb in <b>All verbs</b> shows its perfective partner. Some verbs have no pair at this level, like знать, жить, ходи'ть.</p></div>
+    <div class="actions"><a class="btn btn--green" href="#aspect">Practise: Aspect pairs →</a><a class="btn btn--ghost" href="#verbs">Next: All verbs</a></div>`));
 };
 
 /* ============ ALL VERBS ============ */
